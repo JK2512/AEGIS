@@ -1,81 +1,99 @@
 # Problem 5 — Autonomous Portfolio Management System
 
-**Candidate Name:** [Full Name]
-**Institution & Roll Identifier:** [College Name | Roll Number]
-**GitHub Repository Link:** https://github.com/JK2512/Ageis
-**Target Commit Hash:** [FINAL COMMIT SHA]
+**Candidate Name:** Jiya  
+**Institution & Roll Identifier:** Vellore Institute of Technology, Bhopal | 23BCE11153  
+**GitHub Repository:** https://github.com/JK2512/AEGIS  
+**Target Commit Hash:** `[FINAL COMMIT SHA — TO BE UPDATED BEFORE SUBMISSION]`
 
 ## 1. Problem Definition
 
-AEGIS is an autonomous, multi-agent portfolio-management simulation designed to manage 50 independent client accounts over a two-year, 504-trading-day horizon. Its primary objective is to execute portfolio decisions while enforcing client-specific suitability, risk, and compliance restrictions.
+AEGIS addresses autonomous portfolio management across 50 independent client accounts over a simulated two-year horizon (504 trading days). Each client has individual investment policies, asset restrictions, risk limits, and cash requirements. The objective is to coordinate portfolio decisions while enforcing compliance and preventing unsuitable trades.
 
 ## 2. Solution Approach with Use Case
 
-AEGIS creates independent client profiles with different risk characteristics and investment policies. A market-data component supplies reproducible synthetic prices, while portfolio allocation and rebalancing components generate proposed transactions.
+AEGIS uses a modular, multi-agent architecture.
 
-Every proposed transaction passes through a deterministic compliance engine before execution. Approved trades update simulated cash and holdings. Rejected transactions do not modify portfolio state.
+1. Client policies and asset metadata establish investment constraints.
+2. Portfolio-management agents generate trade proposals.
+3. The rebalancing engine coordinates allocation adjustments.
+4. The compliance engine evaluates proposals against client policies and portfolio constraints.
+5. Approved trades proceed through controlled portfolio execution.
+6. Valuation and invariant monitoring evaluate the resulting portfolio state.
+7. Simulation results are exposed through the API and dashboard.
 
-The system supports portfolio valuation, risk analytics, auditability, and invariant monitoring.
+**Use case:** Managing multiple clients with different risk profiles while processing portfolio decisions across 504 simulated trading days.
+
+**Trade-off:** Deterministic simulation and explicit policy validation are prioritized over unrestricted decision flexibility to improve reproducibility and auditability.
 
 ## 3. User Interface Design
 
-The evaluation interface is a React and TypeScript web application with Overview, Clients, Portfolios, Trading Activity, Compliance, and Simulation Lab pages. The interface communicates with a FastAPI backend. The default 50-client, 504-trading-day simulation can be launched from Overview or Simulation Lab. A command-line entry point is also available for headless evaluation.
+The React and TypeScript dashboard provides a centralized interface for portfolio operations, client information, simulation controls, performance metrics, and compliance status. FastAPI exposes backend functionality, while Docker Compose coordinates the frontend and API services.
 
 ## 4. System Architecture & Technical Approach
 
-AEGIS is implemented in Python with a modular architecture separating client profiles, asset registration, market data, allocation, compliance, execution, portfolio valuation, risk analytics, monitoring, and simulation orchestration.
+**Technology:** Python 3.10.11, FastAPI, React, TypeScript, Docker, Docker Compose, and Python `unittest`.
 
-Financial quantities use Decimal arithmetic. The compliance engine evaluates client ownership, permitted asset types, symbol restrictions, asset risk, available cash, minimum cash reserves, and single-asset concentration.
+The backend separates asset registration, client policies, agents, compliance, portfolio execution, rebalancing, valuation, analytics, and invariant monitoring.
 
-Portfolio execution uses locking to protect state mutation and transaction identifiers to support idempotent execution. Input validation, automated tests, and invariant monitoring provide additional safeguards.
-
-The application supports Python 3.10.11. A Docker Compose configuration is provided to launch the FastAPI backend and production-built frontend together; the API and frontend dependencies are pinned through the Python lockfile and npm lockfile.
+Financial calculations use `Decimal` where precision is required. Portfolio execution uses locking and idempotency controls. Backend dependencies are pinned in `requirements-lock.txt`; frontend dependencies are managed through `package-lock.json` and `npm ci`.
 
 ## 5. Invariants, Concurrency & Edge Conditions
 
-Key invariants include:
-- Trades cannot execute without compliance approval.
-- Duplicate transaction identifiers cannot execute twice.
-- Client, policy, and portfolio ownership must match.
-- Rejected transactions must not mutate portfolio state.
-- Cash and asset concentration restrictions must be respected.
-- Portfolio state changes must remain consistent during execution.
+The implementation and automated tests address:
 
-Automated unit and integration tests cover compliance, model validation, execution, rebalancing, valuation, risk analytics, API validation, and simulation behaviour.
+- Client-specific asset restrictions and risk constraints.
+- Compliance evaluation before trade execution.
+- Portfolio execution consistency and duplicate transaction handling.
+- Cash, holdings, and allocation constraints.
+- Invalid, missing, non-finite, and non-positive historical prices.
+- Chronological ordering and malformed historical data.
+- Concurrent portfolio access using locking.
+- Invariant monitoring during simulation.
+
+The recorded baseline integration test reported zero compliance breaches and zero invariant failures. These results apply to tested simulation scenarios and are not a claim of universal proof for every possible input.
 
 ## 6. Empirical Benchmarks & Performance Metrics
 
-The baseline synthetic simulation was executed with 50 clients and 504 trading days.
+**Synthetic baseline configuration:**
 
-| Metric | Recorded result |
+| Metric | Recorded Result |
 |---|---:|
-| Initial aggregate assets | $5,000,000.00 |
-| Final aggregate assets | $5,263,929.01 |
+| Client accounts | 50 |
+| Trading days | 504 |
+| Simulation horizon | 2 years |
+| Initial aggregate assets | $5,000,000 |
+| Final simulated assets | $5,263,929.01 |
 | Simulated change | +5.28% |
 | Executed trades | 7,613 |
 | Rejected trades | 0 |
 | Compliance breaches | 0 |
 
-The complete automated test suite passed **198 tests in 3.96 seconds**.
+**Automated testing:** 198 tests passed in 5.704 seconds in the development environment.
 
-Additional validation included historical simulations, financial-crisis and COVID-era periods, synthetic crash and recovery scenarios, and operational stress tests up to 500 clients and 5,000 trading days. The combined maximum workload completed in approximately 198.18 seconds, with zero recorded compliance breaches and invariant failures.
+**Historical data validation:** A separate CSV validation exercise processed 5,694 usable trading sessions across 10 mapped assets, covering January 2004 to August 2026. This validates data ingestion and asset mapping, not historical portfolio investment performance.
 
-The baseline application was also successfully built and executed inside Docker using Python 3.10.11, producing matching simulation results.
-
-These measurements were obtained in the development environment and are not hardware-independent guarantees. Simulated returns do not represent real investment performance.
+Results depend on the execution environment and input data. The historical dataset is not bundled with the repository.
 
 ## 7. Trade-Off Analysis & Scalability Limits
 
-AEGIS prioritizes deterministic behaviour, modularity, in-memory execution, and reproducibility over distributed infrastructure.
+The architecture prioritizes modularity, deterministic execution, financial precision, and compliance checks. These controls introduce processing overhead compared with unrestricted execution.
 
-At 10× scale, sequential client processing, repeated portfolio valuation, invariant monitoring, and in-memory audit history are potential bottlenecks. Possible improvements include parallel client processing, incremental valuation, persistent event storage, and optimized audit retrieval. These improvements would require additional load testing before production-scale performance claims could be made.
+At higher workloads, portfolio-state management, invariant-checking frequency, simulation-result serialization, and frontend rendering can become bottlenecks.
 
-The system does not fully model transaction costs, slippage, liquidity constraints, or market impact. Historical results also depend on dataset quality and may be affected by survivorship or look-ahead bias.
+Potential improvements include asynchronous simulation workers, partitioned client processing, paginated API responses, incremental dashboard updates, and distributed execution with centralized compliance controls.
 
 ## 8. AI Assistance Audit Log
 
-OpenAI ChatGPT (GPT-6) was used for architecture discussion, implementation assistance, debugging, documentation, and test-review support.
+**AI tools used:** ChatGPT and Antigravity.
 
-One incorrect assumption identified during the final review was that successful local execution alone established reproducible packaging. Verification exposed a mismatch between the declared Python requirement, local interpreter, and Docker base image, as well as outdated documentation reporting an incomplete test count and unverified Docker status. The metadata and Docker image were aligned to Python 3.10.11, the container was rebuilt and executed successfully, and the full 198-test suite was rerun successfully.
+ChatGPT was used for technical discussions, architecture review, debugging assistance, documentation, and evaluation preparation. Antigravity was used for repository inspection and documentation-related assistance.
 
-All reported benchmark results are from actual development runs. AI assistance did not replace execution and verification of the submitted software.
+**Example of an incorrect AI assumption:**
+
+An AI-generated analysis initially treated successful historical dataset validation as evidence of a completed historical portfolio backtest.
+
+**Technical diagnosis:** Inspection of the historical-data pipeline established that the verified process covered CSV ingestion, chronological validation, price checks, and asset mapping. It did not establish historical portfolio execution or investment performance.
+
+**Correction:** The documentation was revised to distinguish historical-data validation from portfolio backtesting. Unsupported historical performance claims were excluded.
+
+AI-assisted suggestions were reviewed against the implementation and available test results before inclusion.
