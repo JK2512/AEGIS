@@ -1,296 +1,222 @@
 # AEGIS — Autonomous Portfolio Management System
 
-**A deterministic, multi-agent portfolio management and compliance simulation platform.**
+**Yubi Engineering Campus Challenge — Problem Statement 5**
 
-AEGIS is an educational portfolio-management system that simulates the management of multiple independent client accounts under individual investment policies, asset restrictions, and risk constraints.
+AEGIS is a multi-agent portfolio management system designed to manage multiple client portfolios under defined investment policies and compliance constraints. It simulates portfolio activity across a two-year trading horizon, with an emphasis on deterministic execution, risk controls, auditability, and invariant verification.
 
-It combines portfolio decision-making, automated rebalancing, pre-trade compliance validation, trade execution, portfolio accounting, invariant monitoring, and risk analytics in one modular Python application.
-
-The project is designed to demonstrate how an autonomous portfolio-management workflow can be engineered, tested, and evaluated across normal, historical, synthetic, and stress workloads.
-
-> **Disclaimer:** AEGIS is a simulation and engineering project. It does not connect to brokers, execute real transactions, or provide investment advice. Simulated and historical results are not guarantees of future or executable investment performance.
+The system is designed around the challenge requirement of managing **50 distinct client accounts over 504 trading days** while preventing compliance breaches and unsuitable trades.
 
 ---
 
-## 1. Project Highlights
+## 1. Problem Overview
 
-- **Multi-client portfolio management:** Simulates independent client accounts with different investment policies and risk profiles.
-- **Agent-based workflow:** Separates market data, portfolio decisions, compliance, execution, and monitoring responsibilities.
-- **Pre-trade compliance:** Validates proposed transactions against client-specific policies before execution.
-- **Automated rebalancing:** Adjusts portfolio allocations according to configured portfolio policies.
-- **Portfolio accounting:** Tracks assets, cash positions, allocations, and portfolio values.
-- **Risk analytics:** Calculates portfolio performance and risk measurements.
-- **Invariant monitoring:** Checks important portfolio and execution conditions during simulations.
-- **Historical and synthetic testing:** Supports synthetic market scenarios and historical market-data workflows.
-- **API support:** Provides a FastAPI interface with validated request models.
-- **Automated testing:** Includes unit and integration tests for core components and system behaviour.
-- **Container support:** Provides a Docker-based execution environment.
+Managing multiple portfolios requires more than generating buy and sell decisions. Each client can have different investment policies, asset restrictions, risk limits, and cash requirements.
 
-## 2. Architecture
+AEGIS addresses this by separating portfolio decision-making, compliance validation, trade execution, portfolio valuation, and invariant monitoring into modular components.
 
-AEGIS follows a modular architecture in which portfolio decisions and transaction execution are separated from compliance validation and monitoring.
+The primary engineering objective is to ensure that every executed trade is validated against the relevant client policy and portfolio constraints.
+
+## 2. Key Features
+
+- **Multi-client simulation:** Supports 50 client portfolios over a simulated two-year horizon.
+- **Policy-aware compliance:** Validates trade proposals against client-specific investment policies and asset restrictions.
+- **Multi-agent architecture:** Separates portfolio-management responsibilities into modular agents and services.
+- **Controlled trade execution:** Uses portfolio-level execution controls and batch processing.
+- **Concurrency protection:** Uses locking and idempotency controls in portfolio execution.
+- **Financial precision:** Uses Python `Decimal` arithmetic in financial calculations.
+- **Invariant monitoring:** Tracks portfolio and compliance-related invariants during simulation.
+- **Scenario simulation:** Supports BASELINE, CRASH, VOLATILITY, and RECOVERY scenarios.
+- **API and dashboard:** Provides an API and frontend for interacting with simulation and portfolio information.
+
+## 3. System Architecture
+
+AEGIS follows a modular architecture in which each component has a defined responsibility.
+
+### Core components
+
+| Component | Responsibility |
+|---|---|
+| Asset Registry | Maintains asset metadata used during policy and compliance validation |
+| Client Policies | Defines client-specific investment restrictions and limits |
+| Agents | Generate portfolio-management decisions and trade proposals |
+| Compliance Engine | Evaluates proposed trades against policy and portfolio constraints |
+| Portfolio Book | Manages portfolio state and controlled trade execution |
+| Rebalancing | Coordinates portfolio rebalancing decisions |
+| Valuation | Calculates portfolio values |
+| Invariant Monitor | Checks system invariants and records failures |
+| Simulation Engine | Coordinates clients, trading days, scenarios, and simulation execution |
+| API | Exposes backend functionality |
+| Frontend | Provides the portfolio dashboard and user interface |
+
+### Execution flow
 
 ```text
-                    AEGIS
-                      |
-          +-----------+-----------+
-          |                       |
-      Market Data            Client Profiles
-          |                       |
-          +-----------+-----------+
-                      |
-                 Agent Layer
-                      |
-           Portfolio Decision Engine
-                      |
-               Rebalancing Engine
-                      |
-              Compliance Engine
-                      |
-               Trade Execution
-                      |
-                Portfolio Book
-                      |
-              Invariant Monitoring
-                      |
-             Risk & Performance
-                  Analytics
-                      |
-               Results / API
+Client Accounts
+      |
+      v
+Client Policies & Asset Registry
+      |
+      v
+Portfolio Management Agents
+      |
+      v
+Trade Proposals
+      |
+      v
+Compliance Engine
+      |
+      +------ Rejected / Recorded
+      |
+      v
+Approved Trade Proposals
+      |
+      v
+Portfolio Book & Execution Controls
+      |
+      v
+Portfolio Valuation
+      |
+      v
+Invariant Monitoring
+      |
+      v
+Simulation Results & API
+      |
+      v
+Frontend Dashboard
 ```
 
-### Core modules
+A proposed trade is evaluated before execution. The compliance layer checks the relevant policy constraints, while portfolio execution controls protect portfolio state during updates.
 
-| Module | Responsibility |
+## 4. Technology Stack
+
+| Layer | Technology |
 |---|---|
-| `agents.py` | Agent-level decision and coordination logic |
-| `asset_registry.py` | Asset registry and asset validation |
-| `models.py` | Core data models and validation structures |
-| `portfolio.py` | Portfolio accounting and trade execution |
-| `compliance.py` | Client policy and pre-trade compliance evaluation |
-| `rebalancing.py` | Portfolio rebalancing logic |
-| `valuation.py` | Asset and portfolio valuation |
-| `risk_analytics.py` | Portfolio risk and performance calculations |
-| `historical_data.py` | Historical market-data loading and validation |
-| `market_diagnostics.py` | Market-data diagnostics |
-| `invariant_monitor.py` | Portfolio invariant monitoring |
-| `simulation.py` | Simulation orchestration |
-| `api.py` | API endpoints and request validation |
-| `__main__.py` | Command-line application entry point |
-
-### Engineering approach
-
-The system separates the proposal and validation of a transaction from its execution. Proposed trades are evaluated against client policies before they are accepted by the portfolio execution layer.
-
-The simulation uses validated models, explicit portfolio state, and automated invariant checks to make system behaviour easier to inspect and test.
-
-## 3. Technology Stack
-
-| Area | Technology |
-|---|---|
-| Programming language | Python |
-| Python compatibility | Python 3.10+ |
-| API framework | FastAPI |
-| Data validation | Pydantic |
+| Backend | Python 3.10.11 |
+| API | FastAPI |
+| Frontend | React, TypeScript |
+| Frontend Build | Vite |
+| Backend Container | Docker |
+| Frontend Container | Docker, Nginx |
+| Orchestration | Docker Compose |
+| Backend Dependencies | Pinned in `requirements-lock.txt` |
+| Frontend Dependencies | `package-lock.json` with `npm ci` |
 | Testing | Python `unittest` |
-| Packaging | setuptools and `pyproject.toml` |
-| Containerization | Docker |
-| Frontend source | React, TypeScript, Vite |
 
-The backend simulation can run independently of the frontend. The React and TypeScript frontend is included and can be launched together with the API using Docker Compose.
+Financial calculations use `Decimal` where precision is required. The backend dependency versions are pinned, and the frontend uses its lockfile for reproducible installation.
 
-## 4. Repository Structure
+## 5. Repository Structure
 
 ```text
-Ageis/
+AEGIS/
 ├── src/
 │   └── aegis/
-│       ├── __init__.py
-│       ├── __main__.py
 │       ├── agents.py
-│       ├── api.py
-│       ├── asset_registry.py
 │       ├── compliance.py
-│       ├── historical_data.py
-│       ├── invariant_monitor.py
-│       ├── market_diagnostics.py
 │       ├── models.py
 │       ├── portfolio.py
-│       ├── rebalancing.py
-│       ├── risk_analytics.py
 │       ├── simulation.py
-│       └── valuation.py
+│       └── __main__.py
 │
 ├── tests/
 │   ├── unit/
-│   └── integration/
+│   ├── integration/
+│   └── invariants/
 │
 ├── frontend/
-│   ├── src/
-│   ├── public/
-│   ├── package.json
-│   └── package-lock.json
 │
 ├── Dockerfile
+├── Dockerfile.api
+├── compose.yaml
+├── requirements-lock.txt
+├── RUN_AEGIS.bat
+├── STOP_AEGIS.bat
 ├── Makefile
-├── pyproject.toml
 ├── README.md
-├── SUBMISSION.md
-└── .gitignore
+└── SUBMISSION.md
 ```
 
-Historical market data is an optional local input and is not included in the public repository because its redistribution permissions have not been verified.
+The tree highlights the main project components. Some test and frontend subdirectories are omitted for readability.
 
-## Quick Start — Full AEGIS Web Application
+## 6. Installation and Execution
 
-### Recommended: one-command Docker launch
+### Prerequisites
 
-Requirements: Docker Desktop (with Docker Compose) running.
+- Docker Desktop
+- Docker Compose
+- Git
 
-From the repository root, run:
+### Run the complete application
+
+Clone the repository:
+
+```bash
+git clone https://github.com/JK2512/AEGIS.git
+cd AEGIS
+```
+
+Start the complete application:
 
 ```bash
 docker compose up --build
 ```
 
-When the containers are ready, open:
+This command builds the required images and starts the API and frontend services.
 
-- **AEGIS web app:** http://localhost:8080
-- **API health check:** http://localhost:8000/api/health
-- **API documentation:** http://localhost:8000/docs
+### Access the application
 
-The first image build downloads the pinned base images and installs the locked Python and npm dependencies, so it may take longer than subsequent starts. After opening the app, run the default 50-client, 504-trading-day simulation from Overview or Simulation Lab to populate client, portfolio, trade, and compliance data.
+| Service | Address |
+|---|---|
+| Frontend | [http://localhost:8080](http://localhost:8080) |
+| API | [http://localhost:8000](http://localhost:8000) |
+| API Health Check | [http://localhost:8000/api/health](http://localhost:8000/api/health) |
 
-Stop the application with:
+The frontend service waits for the API health check before starting its dependent service.
+
+To stop the application:
 
 ```bash
 docker compose down
 ```
 
-The application keeps the latest simulation in API process memory. Stopping/removing the containers clears that in-memory run; run a new simulation after restarting.
+On Windows, the repository also provides:
 
-### Run the full web application without Docker
+- `RUN_AEGIS.bat` — starts the application using Docker Compose.
+- `STOP_AEGIS.bat` — stops the Docker Compose application.
 
-Use two terminals from the repository root.
+### Run the simulation directly
 
-**Terminal 1 — API (Python 3.10):**
+For a Python-based simulation run, use Python 3.10.11:
 
-```powershell
-py -3.10 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements-lock.txt
-python -m pip install --no-deps .
-python -m uvicorn aegis.api:app --app-dir src --host 127.0.0.1 --port 8000
+```cmd
+set PYTHONPATH=src
+py -3.10 -m aegis
 ```
 
-**Terminal 2 — frontend:**
+The default simulation uses 50 clients and 504 trading days.
 
-```powershell
-cd frontend
-npm ci
-npm run dev
+Custom simulation parameters can be supplied:
+
+```cmd
+py -3.10 -m aegis --clients 50 --trading-days 504
 ```
 
-Open the Vite URL printed in the frontend terminal (normally http://localhost:5173). The Vite development proxy forwards `/api` requests to the local FastAPI server.
+## 7. Simulation Scenarios
 
----
+AEGIS supports deterministic simulation scenarios for evaluating portfolio behavior under different market conditions.
 
-## 5. Installation
+| Scenario | Purpose |
+|---|---|
+| BASELINE | Normal simulated market conditions |
+| CRASH | Evaluates behavior under adverse market conditions |
+| VOLATILITY | Evaluates behavior under increased market volatility |
+| RECOVERY | Evaluates behavior during market recovery |
 
-### Requirements
+These scenarios help test the system beyond a single baseline execution.
 
-- Python 3.10 or newer
-- Git
-- Docker (optional)
+## 8. Testing and Verification
 
-### Clone the repository
-
-```bash
-git clone https://github.com/JK2512/Ageis.git
-cd Ageis
-```
-
-### Create a virtual environment
-
-**Windows PowerShell**
-
-```powershell
-py -3.10 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-```
-
-**Linux / macOS**
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
-
-### Install the project
-
-```bash
-python -m pip install -e .
-```
-
-To install the optional test dependencies as well:
-
-```bash
-python -m pip install -e ".[test]"
-```
-
-The project metadata declares Python 3.10 or newer. The development and verification environment used for the recorded results was Python 3.10.11.
-
-## 6. Run the Simulation
-
-From the repository root:
-
-```bash
-python -m aegis
-```
-
-Alternatively, if `make` is installed:
-
-```bash
-make run
-```
-
-The default simulation uses synthetic market data and runs 50 client accounts over 504 trading days.
-
-### Default configuration
-
-| Parameter | Value |
-|---|---:|
-| Client accounts | 50 |
-| Trading days | 504 |
-| Simulation horizon | Approximately 2 years |
-| Initial assets | $5,000,000 |
-
-### Recorded baseline output
-
-```text
-AEGIS PORTFOLIO SIMULATION
-Clients:              50
-Trading days:         504
-Simulation horizon:   2 years
-Executed trades:      7613
-Rejected trades:      0
-Compliance breaches:  0
-Initial assets:       $5,000,000.00
-Final assets:         $5,263,929.01
-Simulated change:     5.28%
-```
-
-This is a synthetic simulation result, not a prediction or representation of real investment performance.
-
-## 7. Automated Tests
-
-AEGIS uses Python's built-in `unittest` framework.
-
-Install the test dependencies:
-
-```bash
-python -m pip install -e ".[test]"
-```
+The project includes unit and integration tests covering core components, execution behavior, compliance validation, simulation behavior, and system invariants.
 
 Run the complete test suite:
 
@@ -298,181 +224,127 @@ Run the complete test suite:
 python -m unittest discover -s tests -v
 ```
 
-Alternatively:
-
-```bash
-make test
-```
-
-### Recorded regression result
-
-**198 tests passed.**
-
-The test suite covers:
-
-- Asset registry and asset validation
-- Client profiles and policy validation
-- Compliance rules and policy enforcement
-- Portfolio execution
-- Rebalancing
-- Historical data handling
-- Market diagnostics
-- Risk analytics
-- Valuation
-- Invariant monitoring
-- API request validation
-- End-to-end simulation behaviour
-
-The full suite was also run in a clean Python 3.10.11 virtual environment. The recorded run completed successfully.
-
-## 8. Historical Market-Data Evaluation
-
-AEGIS includes a historical market-data loading and validation workflow.
-
-The development dataset used for historical evaluation contained:
-
-| Dataset property | Recorded value |
-|---|---|
-| Usable market sessions | 5,694 |
-| Selected instruments | 10 |
-| First observation | January 2004 |
-| Last observation | August 2026 |
-
-The local development dataset was stored at:
+**Verified test result:**
 
 ```text
-data/historical/market_history.csv
+Ran 198 tests in 5.704s
+
+OK
 ```
 
-This file is not distributed in the public repository because redistribution permissions have not been verified.
+This result was obtained in the development environment. Execution time may vary with hardware and environment.
 
-To reproduce historical simulations, provide a suitable dataset for which you have the necessary usage rights at the expected local path.
+The simulation integration tests include a 50-client, 504-trading-day baseline run and scenario checks. They also verify simulation outputs and invariant-monitoring results.
 
-### Recorded full-period historical simulation
+## 9. Performance, Reproducibility and Historical Data Validation
 
-| Metric | Result |
+AEGIS uses pinned backend dependencies and a frontend lockfile to improve build reproducibility. The system supports both synthetic market simulations and historical market-data validation.
+
+### 9.1 Standard Simulation Configuration
+
+The standard simulation configuration is:
+
+| Parameter | Value |
 |---|---:|
 | Client accounts | 50 |
-| Executed trades | 99,654 |
-| Compliance breaches | 0 |
-| Rejected trades | 0 |
-| Invariant checks | 13,600 |
-| Invariant failures | 0 |
-| Initial assets | $5,000,000.00 |
-| Final assets | $14,429,280.56 |
-| Total return | 188.59% |
-| CAGR | 4.80% |
-| Annualized volatility | 5.78% |
-| Maximum drawdown | -18.87% |
-| Sharpe ratio | 0.841 |
+| Trading days | 504 |
+| Simulation horizon | 2 years |
+| Initial aggregate assets | $5,000,000 |
 
-These figures describe a historical simulation using the development dataset. They should not be interpreted as live trading results or evidence of future returns.
+The baseline integration tests verify the 50-client, 504-trading-day simulation, including simulation outputs and invariant-monitoring results.
 
-Historical results depend on data quality, instrument selection, price adjustments, and the assumptions used by the simulation.
+### 9.2 Historical Market Dataset
 
-## 9. Scenario and Stress Testing
+In addition to synthetic simulations, AEGIS was tested using a historical market dataset named `market_history.csv`.
 
-The system was evaluated under synthetic market scenarios and larger simulation workloads.
+The dataset was used to validate historical data ingestion, date handling, price validation, and asset mapping.
 
-### Synthetic scenarios
+**Dataset profile:**
 
-| Scenario | Final assets | Simulated change |
-|---|---:|---:|
-| Baseline | $5,263,929.01 | +5.28% |
-| Crash | $4,764,044.73 | -4.72% |
-| Volatility | $5,271,593.89 | +5.43% |
-| Recovery | $6,173,016.36 | +23.46% |
+| Parameter | Result |
+|---|---:|
+| Dataset | `market_history.csv` |
+| Total rows | 5,695 |
+| Columns | 83 |
+| Start date | 2004-01-02 |
+| End date | 2026-08-20 |
+| Usable trading sessions | 5,694 |
+| Assets mapped | 10 |
 
-The synthetic scenarios are simplified test environments. Their results depend on the scenario generator and should not be treated as realistic market forecasts.
+The dataset contains historical observations for multiple market instruments, including bonds, treasuries, inflation-protected securities, corporate bonds, equities, international markets, and emerging markets.
 
-### Operational stress tests
+### 9.3 Historical Asset Mapping
 
-| Workload | Clients | Trading days | Recorded runtime |
-|---|---:|---:|---:|
-| Baseline | 50 | 504 | Under 3 minutes |
-| Maximum client workload | 500 | 504 | 14.55 seconds |
-| Extended simulation | 50 | 5,000 | 15.26 seconds |
-| Combined stress workload | 500 | 5,000 | 198.18 seconds |
+The historical market tickers are mapped to internal AEGIS asset symbols:
 
-The combined 500-client, 5,000-day run completed with:
+| AEGIS Asset Symbol | Historical Ticker |
+|---|---|
+| `SIM_BOND` | AGG |
+| `SIM_SHORT_TREASURY` | SHY |
+| `SIM_TREASURY` | IEF |
+| `SIM_TIPS` | TIP |
+| `SIM_CORP_BOND` | LQD |
+| `SIM_LONG_TREASURY` | TLT |
+| `SIM_EQUITY` | SPY |
+| `SIM_INTL` | EFA |
+| `SIM_EMERGING` | EEM |
+| `SIM_GROWTH` | QQQ |
 
-- 798,379 executed trades
-- 0 rejected trades
-- 0 compliance breaches
-- 119,500 invariant checks
-- 0 invariant failures
+### 9.4 Historical Data Validation
 
-These are measurements from the development environment, not hardware-independent performance guarantees.
+The historical-data pipeline was evaluated for the following conditions:
 
-### Interpretation
+- Required CSV columns and row structure.
+- Valid and chronologically ordered dates.
+- Fully blank market-holiday rows.
+- Partially missing price values.
+- Invalid, non-finite, or non-positive prices.
+- Historical ticker-to-asset mapping.
+- Date-range filtering.
+- Conversion of historical prices to `Decimal`.
 
-The stress tests demonstrate that the tested configurations completed without recorded compliance breaches or invariant failures. They do not prove correctness for every possible input, market condition, or adversarial workload.
+The dataset contained one fully blank market-holiday row, resulting in 5,694 usable trading sessions.
 
-## 10. Docker Execution
+These checks help ensure that malformed or incomplete market data is not silently accepted by the historical-data pipeline.
 
-A Dockerfile is provided to run AEGIS in an isolated Python environment.
+### 9.5 Reproducibility and Limitations
 
-### Build
+- Backend dependencies are pinned in `requirements-lock.txt`.
+- Frontend dependencies are managed through `package-lock.json` and `npm ci`.
+- Docker Compose provides a consistent application startup process.
+- Synthetic scenarios provide repeatable simulation conditions.
+- Historical data validation requires the original CSV input.
 
-```bash
-docker build -t aegis .
-```
+**Important:** The historical dataset is not included in the public repository. It must be supplied separately to reproduce the historical-data validation.
 
-### Run
+Historical data ingestion and validation should not be interpreted as a completed historical portfolio backtest. No historical investment performance claim is made in this section.
 
-```bash
-docker run --rm aegis
-```
+Performance measurements depend on hardware, Docker configuration, dependency versions, and input data. The recorded unit-test execution time is not a Docker clean-build benchmark.
 
-The container uses Python 3.10.11 and installs the application from its project metadata.
+## 10. Engineering Considerations
 
-The Docker image was successfully built and executed during development. Its baseline output matched the recorded local simulation output.
+AEGIS makes several architectural choices to prioritize correctness and maintainability:
 
-Docker validates packaging and execution in a container; it does not by itself prove algorithmic correctness. The automated test suite provides separate behavioural validation.
+- **Separation of responsibilities:** Compliance, portfolio execution, valuation, and simulation are independent modules.
+- **Policy enforcement:** Trade proposals are checked against client-specific constraints.
+- **Controlled state updates:** Portfolio execution uses locking and idempotency controls.
+- **Financial precision:** Decimal arithmetic is used in financial calculations.
+- **Invariant verification:** Tests and monitoring validate important system properties.
+- **Reproducible setup:** Dependency lockfiles and Docker Compose reduce environment-specific setup differences.
 
-## 11. Design Principles
+## 11. Known Scope and Limitations
 
-1. **Separation of responsibilities:** Decision-making, compliance, execution, valuation, and monitoring are separate modules.
-2. **Pre-trade policy enforcement:** Proposed transactions are checked against client-specific restrictions before execution.
-3. **Deterministic testing:** Repeatable inputs and configurations support consistent regression testing.
-4. **Validated inputs:** Model and API validation help reject invalid inputs.
-5. **Invariant monitoring:** Important portfolio conditions are checked throughout simulation execution.
-6. **Modularity:** Individual components can be tested independently.
-7. **Auditability:** Execution and compliance information can be inspected during simulation runs.
-
-## 12. Limitations and Future Work
-
-AEGIS is an educational simulation, not a production trading platform.
-
-Current limitations include:
-
-- No connection to a real broker or exchange.
-- Transaction costs, slippage, liquidity constraints, and market impact are not fully modelled.
-- Historical results depend on the supplied dataset.
-- Adjusted historical prices are not necessarily executable market prices.
-- Historical backtests may be affected by survivorship bias and look-ahead bias.
-- The synthetic market generator is a simplified representation of market behaviour.
-- Large workloads may require further optimization.
-- Production deployment would require additional security, operational controls, monitoring, and integration work.
-
-Potential future improvements include more realistic market modelling, transaction-cost simulation, persistent audit storage, additional asset classes, and further performance optimization.
-
-## 13. Project Status
-
-The core AEGIS simulation, API, automated test suite, historical-data workflow, and Docker execution path have been implemented and tested in the development environment.
-
-The recorded baseline regression suite contains 198 passing tests. Historical and synthetic evaluation results are documented above, together with their assumptions and limitations.
-
-The project is intended for engineering evaluation, reproducible simulation, and demonstration of multi-client portfolio-management and compliance workflows.
+- Historical simulation requires an externally supplied compatible dataset.
+- The frontend and API are intended as a demonstration and evaluation interface, not a production brokerage platform.
+- Performance depends on hardware, workload size, and deployment environment.
+- The current automated test suite does not represent complete end-to-end coverage of every frontend interaction or API endpoint.
 
 ---
 
-## Repository Information
+## Challenge Alignment
 
-**GitHub:** https://github.com/JK2512/Ageis
+AEGIS is developed for **Yubi Engineering Campus Challenge — Problem Statement 5: Autonomous Portfolio Management System**.
 
-**Project:** AEGIS — Autonomous Portfolio Management System
+The system focuses on multi-client portfolio simulation, policy-aware trade validation, controlled execution, and automated invariant testing.
 
-**Problem:** Problem 5
-
-**Purpose:** Multi-client autonomous portfolio simulation, policy enforcement, and compliance evaluation.
+**Repository:** [https://github.com/JK2512/AEGIS](https://github.com/JK2512/AEGIS)
