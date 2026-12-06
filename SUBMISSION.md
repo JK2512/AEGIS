@@ -3,7 +3,7 @@
 **Candidate Name:** Jiya  
 **Institution & Roll Identifier:** Vellore Institute of Technology, Bhopal | 23BCE11153  
 **GitHub Repository:** https://github.com/JK2512/AEGIS  
-**Target Commit Hash:** `[FINAL COMMIT SHA — TO BE UPDATED BEFORE SUBMISSION]`
+**Target Commit Hash:** `8d47f2f72e9fc12651e15f659ef3b677dc0c3cc2`
 
 ## 1. Problem Definition
 
